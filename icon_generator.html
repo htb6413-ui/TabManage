@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TabManage 图标生成器</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    .icons-container {
+      display: flex;
+      gap: 40px;
+      margin: 40px 0;
+      align-items: center;
+    }
+    .icon-wrapper {
+      text-align: center;
+    }
+    .icon-wrapper canvas {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .icon-wrapper button {
+      margin-top: 10px;
+      padding: 8px 16px;
+      background: #0078D4;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .icon-wrapper button:hover {
+      background: #005A9E;
+    }
+    h1 {
+      color: #1e293b;
+    }
+    p {
+      color: #64748b;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <h1>TabManage 图标生成器</h1>
+  <p>点击每个图标下方的按钮下载对应的图标文件，保存到 <code>icons/</code> 文件夹中。</p>
+  
+  <div class="icons-container">
+    <div class="icon-wrapper">
+      <canvas id="icon16" width="16" height="16"></canvas>
+      <br>
+      <button onclick="downloadIcon(16)">下载 icon16.png</button>
+    </div>
+    <div class="icon-wrapper">
+      <canvas id="icon48" width="48" height="48"></canvas>
+      <br>
+      <button onclick="downloadIcon(48)">下载 icon48.png</button>
+    </div>
+    <div class="icon-wrapper">
+      <canvas id="icon128" width="128" height="128"></canvas>
+      <br>
+      <button onclick="downloadIcon(128)">下载 icon128.png</button>
+    </div>
+  </div>
+
+  <script>
+    function drawIcon(size) {
+      const canvas = document.getElementById(`icon${size}`);
+      const ctx = canvas.getContext('2d');
+      
+      const padding = size / 8;
+      const cornerRadius = size / 8;
+      
+      ctx.clearRect(0, 0, size, size);
+      
+      roundRect(ctx, padding, padding, size - 2 * padding, size - 2 * padding, cornerRadius);
+      ctx.fillStyle = '#0078D4';
+      ctx.fill();
+      
+      const tabWidth = (size - 2 * padding) * 0.7;
+      const tabHeight = (size - 2 * padding) * 0.15;
+      const tabX = (size - tabWidth) / 2;
+      const tabY = padding + (size - 2 * padding) * 0.2;
+      
+      roundRect(ctx, tabX, tabY, tabWidth, tabHeight, cornerRadius / 2);
+      ctx.fillStyle = 'white';
+      ctx.fill();
+      
+      const folderX = (size - tabWidth) / 2;
+      const folderY = tabY + tabHeight + (size - 2 * padding) * 0.1;
+      const folderWidth = tabWidth;
+      const folderHeight = (size - 2 * padding) * 0.4;
+      
+      ctx.beginPath();
+      ctx.moveTo(folderX, folderY);
+      ctx.lineTo(folderX + folderWidth * 0.3, folderY);
+      ctx.lineTo(folderX + folderWidth * 0.35, folderY - folderHeight * 0.15);
+      ctx.lineTo(folderX, folderY - folderHeight * 0.15);
+      ctx.closePath();
+      ctx.fillStyle = 'white';
+      ctx.fill();
+      
+      roundRect(ctx, folderX, folderY, folderWidth, folderHeight, cornerRadius / 2);
+      ctx.fillStyle = 'white';
+      ctx.fill();
+    }
+    
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+    
+    function downloadIcon(size) {
+      const canvas = document.getElementById(`icon${size}`);
+      const link = document.createElement('a');
+      link.download = `icon${size}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+    
+    drawIcon(16);
+    drawIcon(48);
+    drawIcon(128);
+  </script>
+</body>
+</html>

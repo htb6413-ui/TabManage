@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a">
+  <title>TabManage - 工作台</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- 左侧菜单栏：恢复侧边栏结构用于功能切换 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-dashboard"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span>TabManage</span>
+      </div>
+      <nav class="nav-menu" aria-label="主导航">
+        <button class="nav-item active" data-tab="tabs" aria-label="标签页管理">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          所有标签页
+        </button>
+        <button class="nav-item" data-tab="workspaces" aria-label="工作区快照">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-briefcase"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          工作区快照
+        </button>
+        <button class="nav-item" data-tab="favorites" aria-label="浏览器书签">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bookmark"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          浏览器书签
+        </button>
+      </nav>
+    </aside>
+
+    <!-- 中间主内容区 -->
+    <main class="main-content">
+      <!-- 顶部全局聚合搜索 (Omnibar) -->
+      <header class="header">
+        <div class="search-box-container">
+          <div class="search-box" role="search" id="omnibarContainer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="searchInput" aria-label="聚合搜索" placeholder="搜索网页、书签、快照，或按回车 Bing 搜索... (Cmd/Ctrl + K)" class="search-input" autocomplete="off">
+            <kbd class="shortcut-hint">⌘K</kbd>
+            
+            <!-- Omnibar 下拉结果面板 -->
+            <div id="omnibarDropdown" class="omnibar-dropdown glass" style="display: none;">
+              <div class="omnibar-group" id="omnibar-tabs-group" style="display:none;">
+                <div class="omnibar-group-title">打开的网页</div>
+                <div class="omnibar-group-items" id="omnibar-tabs-items"></div>
+              </div>
+              <div class="omnibar-group" id="omnibar-toread-group" style="display:none;">
+                <div class="omnibar-group-title">稍后阅读</div>
+                <div class="omnibar-group-items" id="omnibar-toread-items"></div>
+              </div>
+              <div class="omnibar-group" id="omnibar-workspaces-group" style="display:none;">
+                <div class="omnibar-group-title">工作区快照</div>
+                <div class="omnibar-group-items" id="omnibar-workspaces-items"></div>
+              </div>
+              <div class="omnibar-group" id="omnibar-bookmarks-group" style="display:none;">
+                <div class="omnibar-group-title">书签</div>
+                <div class="omnibar-group-items" id="omnibar-bookmarks-items"></div>
+              </div>
+              <div class="omnibar-footer">
+                <span>按 <strong>Enter</strong> 键使用 Bing 搜索整个互联网</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="header-actions">
+          <button id="toggleToReadBtn" class="btn secondary-btn" aria-label="切换待看面板" title="显示/隐藏待看面板">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>待看网页</span>
+            <span class="badge" id="toReadBadge" style="display: none;">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 核心内容展示区 -->
+      <div class="content-scroll-area">
+        
+        <!-- 2. 标签页管理视图 -->
+        <div id="tabs-content" class="tab-content active">
+          <div class="section-header flex-between">
+            <div>
+              <h2>所有标签页</h2>
+              <p>按域名自动整理，支持批量操作。</p>
+            </div>
+            <button id="btnSaveWorkspace" class="btn primary-btn"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> 保存为工作区快照</button>
+          </div>
+
+          <!-- 智能清理建议 (Smart Cleanup) 移至此处 -->
+          <div class="cleanup-section" id="cleanupSection" style="margin-bottom: 24px;">
+            <!-- 动态渲染清理建议卡片 -->
+          </div>
+          
+          <div class="batch-action-bar glass" id="batchActionBar" style="display: none;">
+            <span class="selected-text">已选择 <strong id="selectedCount">0</strong> 项</span>
+            <div class="batch-actions">
+              <button id="btnGroupSelected" class="btn primary-btn"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>打包为标签组</button>
+              <button id="btnReadSelected" class="btn secondary-btn"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>稍后阅读</button>
+              <button id="btnCloseSelected" class="btn danger-btn"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>关闭</button>
+            </div>
+          </div>
+          
+          <div class="tabs-list" id="tabsList"></div>
+        </div>
+
+        <!-- 3. 工作区快照视图 (Workspaces) -->
+        <div id="workspaces-content" class="tab-content">
+          <div class="section-header">
+            <h2>工作区快照</h2>
+            <p>将一组网页保存为快照，随时一键恢复当时的上下文。</p>
+          </div>
+          <div class="workspaces-grid" id="workspacesList">
+            <!-- 动态渲染工作区卡片 -->
+          </div>
+        </div>
+
+        <!-- 4. 收藏夹视图 -->
+        <div id="favorites-content" class="tab-content">
+          <div class="section-header">
+            <h2>浏览器书签</h2>
+            <p>展示你保存在浏览器书签栏中的网页。</p>
+          </div>
+          <div class="favorites-list" id="favoritesList"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 右侧常驻面板：待看网页 -->
+    <aside class="right-panel" id="rightPanel" aria-hidden="false">
+      <div class="panel-header">
+        <h3>📖 稍后阅读</h3>
+        <button class="icon-btn" id="closePanelBtn" aria-label="收起面板">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="15" x2="15" y1="3" y2="21"/><path d="m8 9 3 3-3 3"/></svg>
+        </button>
+      </div>
+      <div class="panel-content">
+        <div class="toread-list" id="toreadList"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 书签弹窗 -->
+  <dialog id="bookmarkDialog" class="modern-dialog glass">
+    <!-- 保持原来的结构，更新样式类名 -->
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h3>⭐ 添加书签</h3>
+        <button class="icon-btn" id="closeDialogBtn" aria-label="取消"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="dialog-body">
+        <div class="form-group">
+          <label for="bookmarkTitle">名称</label>
+          <input type="text" id="bookmarkTitle" class="form-input">
+        </div>
+        <div class="form-group">
+          <label for="bookmarkFolder">选择文件夹路由</label>
+          <select id="bookmarkFolder" class="form-input"></select>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button id="cancelBookmarkBtn" class="btn secondary-btn">取消</button>
+        <button id="saveBookmarkBtn" class="btn primary-btn">保存</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 保存工作区弹窗 -->
+  <dialog id="workspaceDialog" class="modern-dialog glass">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h3>保存工作区快照</h3>
+        <button class="icon-btn" id="closeWsDialogBtn" aria-label="取消"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-desc">当前打开了 <strong id="wsTabCount">0</strong> 个标签页，将它们打包为一个快照保存。</p>
+        <div class="form-group">
+          <label for="workspaceName">工作区名称</label>
+          <input type="text" id="workspaceName" class="form-input" placeholder="例如：项目A调研">
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button id="cancelWsBtn" class="btn secondary-btn">取消</button>
+        <button id="saveWsBtn" class="btn primary-btn">保存并关闭网页</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 编辑书签/文件夹弹窗 -->
+  <dialog id="editBookmarkDialog" class="modern-dialog glass">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h3>编辑书签</h3>
+        <button class="icon-btn" id="closeEditBmDialogBtn" aria-label="取消"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="dialog-body">
+        <input type="hidden" id="editBookmarkId">
+        <div class="form-group">
+          <label for="editBookmarkTitle">名称</label>
+          <input type="text" id="editBookmarkTitle" class="form-input">
+        </div>
+        <div class="form-group" id="editBookmarkUrlGroup">
+          <label for="editBookmarkUrl">网址</label>
+          <input type="text" id="editBookmarkUrl" class="form-input">
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button id="cancelEditBmBtn" class="btn secondary-btn">取消</button>
+        <button id="saveEditBmBtn" class="btn primary-btn">保存</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
