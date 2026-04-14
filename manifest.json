@@ -12,5 +12,14 @@
   "action": {},
   "background": {
     "service_worker": "background.js"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+M",
+        "mac": "Command+Shift+M"
+      },
+      "description": "打开 TabManage 仪表盘"
+    }
   }
 }
